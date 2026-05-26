@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo 14.133 — Mapa Mental da Oferta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07070e;--bg2:#0d0d1a;--bg3:#111122;
+  --b1:#1a1a30;--b2:#252545;
+  --pt:#1F5673;--ptb:#2a9dc5;--ptg:rgba(31,86,115,0.25);
+  --tx:#e0e0f0;--mt:#666688;--dm:#333355;
+  --c1:#9333ea;--c2:#16a34a;--c3:#ca8a04;--c4:#e11d48;
+  --c5:#7c3aed;--c6:#0284c7;--c7:#ea580c;
+}
+body{background:var(--bg);color:var(--tx);font-family:'Inter',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 28px;border-bottom:1px solid var(--b1);background:rgba(7,7,14,0.95);backdrop-filter:blur(20px);z-index:100;flex-shrink:0;position:relative}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--ptb),transparent);opacity:0.4}
+.hl h1{font-size:17px;font-weight:900;letter-spacing:-0.5px;color:var(--tx)}
+.hl h1 span{color:var(--ptb)}
+.hl p{font-size:10px;color:var(--mt);letter-spacing:0.8px;text-transform:uppercase;margin-top:2px}
+.hr{display:flex;gap:8px;align-items:center}
+.badge{padding:3px 10px;border-radius:100px;font-size:10.5px;font-weight:500;border:1px solid}
+.b-ok{color:#4ade80;border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.06)}
+.b-v{color:var(--mt);border-color:var(--b1)}
+/* LAYOUT */
+.main{display:flex;flex:1;overflow:hidden}
+/* MAP */
+.map-area{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(31,86,115,0.04) 0%,transparent 70%)}
+#svg-lines{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+/* CENTER */
+.cn{position:absolute;transform:translate(-50%,-50%);width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#1a2a4a,#0d1520);border:2px solid var(--ptb);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:10;box-shadow:0 0 60px var(--ptg),0 0 120px rgba(31,86,115,0.08),inset 0 1px 0 rgba(255,255,255,0.05)}
+.cn-icon{font-size:26px}
+.cn-lbl{font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ptb);margin-top:4px;line-height:1.3}
+/* BRANCHES */
+.bn{position:absolute;transform:translate(-50%,-50%);cursor:pointer;z-index:10;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.bn:hover{transform:translate(-50%,-50%) scale(1.1)}
+.bn.active{transform:translate(-50%,-50%) scale(1.06)}
+.ni{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid;transition:all .2s ease;position:relative;overflow:hidden}
+.ni::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,0.08),transparent);opacity:0}
+.bn:hover .ni::before,.bn.active .ni::before{opacity:1}
+.n-ico{font-size:22px;line-height:1}
+.n-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;margin-top:3px;text-align:center;padding:0 4px}
+/* PANEL */
+.panel{width:390px;flex-shrink:0;border-left:1px solid var(--b1);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden}
+.ph{padding:18px 22px 14px;border-bottom:1px solid var(--b1);flex-shrink:0}
+.ph-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:.7;margin-bottom:5px}
+.ph h2{font-size:19px;font-weight:800;letter-spacing:-0.3px}
+.pc{flex:1;overflow-y:auto;padding:18px 22px}
+.pc::-webkit-scrollbar{width:3px}
+.pc::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+/* WELCOME */
+.wlc{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:40px;color:var(--mt)}
+.wlc-ico{font-size:52px;margin-bottom:16px;opacity:0.4}
+.wlc p{font-size:13px;line-height:1.7}
+/* CONTENT */
+.sec{margin-bottom:22px}
+.st{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--mt);margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--b1)}
+.il{display:flex;flex-direction:column;gap:5px}
+.it{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:#c8c8e0}
+.ib{flex-shrink:0;margin-top:2px;font-size:10px}
+.hbox{background:rgba(31,86,115,0.1);border:1px solid rgba(31,86,115,0.3);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.6;color:#c0d8e8;margin-bottom:12px}
+.qt{font-style:italic;color:#9999bb;font-size:11.5px;border-left:2px solid var(--pt);padding-left:9px;margin:5px 0;line-height:1.5}
+.tr{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tg{padding:3px 8px;border-radius:100px;font-size:10.5px;font-weight:500;border:1px solid}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mc{background:rgba(255,255,255,0.03);border:1px solid var(--b1);border-radius:8px;padding:9px 11px}
+.mv{font-size:17px;font-weight:700;color:var(--tx)}
+.ml{font-size:10px;color:var(--mt);margin-top:2px}
+.hi{background:rgba(255,255,255,0.02);border:1px solid var(--b1);border-radius:8px;padding:10px 12px;margin-bottom:7px}
+.hr2{font-size:10px;font-weight:700;color:var(--mt);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.ht{font-size:12.5px;line-height:1.5;color:#d0d0e8}
+.hm{font-size:10.5px;color:var(--mt);margin-top:4px}
+.stars{color:#fbbf24;font-size:11px}
+.pg{color:#4ade80;border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.05)}
+.pr{color:#f87171;border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.05)}
+.pb{color:#60a5fa;border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.05)}
+.pp{color:#c084fc;border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.05)}
+.py{color:#fbbf24;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.05)}
+.gi{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;background:rgba(255,255,255,.02);border:1px solid var(--b1);border-radius:6px;margin-bottom:6px}
+.gn{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:rgba(234,88,12,.2);border:1px solid rgba(234,88,12,.4);color:#fb923c;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pb2{height:4px;background:var(--b1);border-radius:2px;margin-top:4px;overflow:hidden}
+.pf{height:100%;border-radius:2px}
+.tt{width:100%;border-collapse:collapse;font-size:12px}
+.tt td{padding:7px 10px;border-bottom:1px solid var(--b1);color:#c8c8e0}
+.tt td:last-child{text-align:right;font-weight:600;color:#4ade80}
+.tt tr:last-child td{border-bottom:none;background:rgba(31,86,115,.1)}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:rgba(255,255,255,.05);border:1px solid var(--b2);border-radius:4px;padding:2px 6px;color:#a0c4d8}
+.fs{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px;position:relative}
+.fs::before{content:'';position:absolute;left:14px;top:30px;width:1px;height:calc(100% + 2px);background:linear-gradient(to bottom,var(--b2),transparent)}
+.fs:last-child::before{display:none}
+.sd{flex-shrink:0;width:28px;height:28px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.sb{flex:1}
+.stt{font-size:13px;font-weight:600;margin-bottom:3px}
+.sdesc{font-size:11.5px;color:var(--mt);line-height:1.5}
+/* Animations */
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.pc>*{animation:fadeIn .25s ease}
+</style>
+</head>
+<body>
+<header>
+  <div class="hl">
+    <h1>PROTOCOLO <span>14.133</span></h1>
+    <p>Mapa Mental da Oferta Completa · King-Lab</p>
+  </div>
+  <div class="hr">
+    <span class="badge b-ok">● 10/10 Concluído</span>
+    <span class="badge b-v">Mai 2026 · v2.0</span>
+  </div>
+</header>
+
+<div class="main">
+  <div class="map-area" id="mapArea">
+    <svg id="svg-lines"></svg>
+    <div class="cn" id="cNode" style="left:50%;top:50%">
+      <div class="cn-icon">⚖️</div>
+      <div class="cn-lbl">Protocolo<br>14.133</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="ph" class="ph" style="display:none">
+      <div class="ph-tag" id="ptag">—</div>
+      <h2 id="ptitle">—</h2>
+    </div>
+    <div class="pc" id="pc">
+      <div class="wlc">
+        <div class="wlc-ico">🗺️</div>
+        <p>Clique em qualquer nó do mapa para explorar a oferta completa — avatar, produto, funil, copy, criativos, campanhas e análise competitiva.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {id:'avatar',icon:'👤',lbl:'Avatar',color:'#9333ea',tag:'Persona',title:'Carla Rezende — A Avatar',html:avatarHTML()},
+  {id:'oferta',icon:'💰',lbl:'Oferta',color:'#16a34a',tag:'Produto',title:'Estrutura da Oferta',html:ofertaHTML()},
+  {id:'funil',icon:'🎯',lbl:'Funil',color:'#ca8a04',tag:'Funil de Vendas',title:'Funil Completo',html:funilHTML()},
+  {id:'copy',icon:'✍️',lbl:'Copy',color:'#e11d48',tag:'Copywriting',title:'Regras e Fórmulas de Copy',html:copyHTML()},
+  {id:'criativos',icon:'🎬',lbl:'Criativos',color:'#7c3aed',tag:'Produção Criativa',title:'Criativos e Scripts',html:criativosHTML()},
+  {id:'campanhas',icon:'📊',lbl:'Campanhas',color:'#0284c7',tag:'Meta Ads',title:'Campanhas Meta Ads',html:campanhasHTML()},
+  {id:'intel',icon:'🔍',lbl:'Concorrência',color:'#ea580c',tag:'Análise Competitiva',title:'Inteligência de Mercado',html:intelHTML()},
+];
+
+function init(){
+  const area=document.getElementById('mapArea');
+  const svg=document.getElementById('svg-lines');
+  const W=area.offsetWidth,H=area.offsetHeight;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)*.28;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let svgH='';
+  DATA.forEach((b,i)=>{
+    const a=(i*360/DATA.length-90)*Math.PI/180;
+    const nx=cx+R*Math.cos(a),ny=cy+R*Math.sin(a);
+    svgH+=`
+      <defs>
+        <linearGradient id="g${i}" x1="0%" y1="0%" x2="100%" y2="0%" gradientUnits="userSpaceOnUse"
+          x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}">
+          <stop offset="0%" stop-color="${b.color}" stop-opacity=".1"/>
+          <stop offset="100%" stop-color="${b.color}" stop-opacity=".5"/>
+        </linearGradient>
+      </defs>
+      <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}"
+        stroke="url(#g${i})" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <circle cx="${nx}" cy="${ny}" r="4" fill="${b.color}" opacity=".4"/>
+    `;
+  });
+  svg.innerHTML=svgH;
+  DATA.forEach((b,i)=>{
+    const a=(i*360/DATA.length-90)*Math.PI/180;
+    const nx=cx+R*Math.cos(a),ny=cy+R*Math.sin(a);
+    const el=document.createElement('div');
+    el.className='bn';el.id='bn-'+b.id;
+    el.style.cssText=`left:${nx}px;top:${ny}px`;
+    el.innerHTML=`<div class="ni" style="background:radial-gradient(circle at 35% 25%,${b.color}20,${b.color}08);border-color:${b.color}55;color:${b.color};box-shadow:0 4px 24px ${b.color}20">
+      <div class="n-ico">${b.icon}</div>
+      <div class="n-lbl" style="color:${b.color}99">${b.lbl}</div>
+    </div>`;
+    el.addEventListener('click',()=>select(b,el));
+    area.appendChild(el);
+  });
+}
+
+function select(b,el){
+  document.querySelectorAll('.bn').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('ph').style.display='block';
+  const pt=document.getElementById('ptag');
+  pt.textContent=b.tag;pt.style.color=b.color;
+  const ptt=document.getElementById('ptitle');
+  ptt.textContent=b.title;ptt.style.color=b.color;
+  const pc=document.getElementById('pc');
+  pc.innerHTML=b.html;
+}
+
+window.addEventListener('load',init);
+window.addEventListener('resize',()=>{
+  document.querySelectorAll('.bn').forEach(n=>n.remove());
+  document.getElementById('svg-lines').innerHTML='';
+  init();
+});
+
+/* ═══════════════ HTML SECTIONS ═══════════════ */
+
+function avatarHTML(){return`
+<div class="hbox"><strong>Frase que define o momento dela:</strong><br><em>"Eu já faço, mas tenho medo de estar fazendo errado."</em></div>
+<div class="sec"><div class="st">Perfil</div>
+<div class="il">
+<div class="it"><span class="ib">•</span>Servidora pública, 28–45 anos, 18 anos em licitações</div>
+<div class="it"><span class="ib">•</span>Interior do Paraná / municípios pequenos</div>
+<div class="it"><span class="ib">•</span>Paulo (marido), 2 filhos | Volvo XC60 2018</div>
+<div class="it"><span class="ib">★</span>Expert: Carla Rezende | Voz ElevenLabs: Roberta – Smooth & Confident</div>
+</div></div>
+<div class="sec"><div class="st">7 Crenças Centrais (ouro para copy)</div>
+${['"Meu CPF está sempre na reta. Qualquer erro pode virar processo no TCU."','"A nova lei mudou tudo, mas ninguém me treinou direito."','"Eu faço o trabalho de três pessoas e não ganho nada a mais."','"Quando tenho dúvida, a CJU não responde — e o TCU não perdoa."','"O sistema trava e a culpa cai em mim."','"Usar IA pode ser perigoso, mas não usar também pode ser negligência."','"Sou o super-herói invisível — ninguém valoriza, mas qualquer erro vira manchete."'].map((c,i)=>`<div class="qt">${i+1}. ${c}</div>`).join('')}
+</div>
+<div class="sec"><div class="st">5 Dores (por frequência)</div>
+${[['🔴','#1 — Pesquisa de preços é o inferno','Painel trava. Cotações divergem R$5k vs R$15k. Metodologia incerta.'],['🔴','#2 — CPF na reta / medo de processo','"Sempre na mira dos órgãos de controle"'],['🟠','#3 — Sobrecarga + equipe minúscula','"Equipes que cabem dentro de um Fiat Uno 2002"'],['🟠','#4 — ChatGPT genérico não funciona','Limite de tokens, resposta incompleta, não conhece a 14.133'],['🟡','#5 — Lei nova e complexa','14.133 foi de 126 → 194 artigos. Ninguém capacitou.']].map(([e,t,d])=>`<div class="hi"><div class="hr2">${e} ${t}</div><div class="hm">${d}</div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Medos por Intensidade</div>
+<div class="il">
+<div class="it"><span class="ib">🔴</span>Responsabilização pessoal pelo TCU — <strong>Máxima</strong></div>
+<div class="it"><span class="ib">🔴</span>Pesquisa de preço errada → auditoria — <strong>Máxima</strong></div>
+<div class="it"><span class="ib">🟠</span>Usar IA indevido → processo — <strong>Alta</strong></div>
+<div class="it"><span class="ib">🟠</span>Alucinação da IA comprometer documento — <strong>Alta</strong></div>
+<div class="it"><span class="ib">🟠</span>Perder cargo / sofrer processo — <strong>Alta</strong></div>
+<div class="it"><span class="ib">🟡</span>Continuar fazendo tudo do jeito lento — <strong>Média</strong></div>
+</div></div>
+<div class="sec"><div class="st">Identidade Desejada</div>
+<div class="il">
+<div class="it"><span class="ib">→</span>Servidora que domina a nova lei</div>
+<div class="it"><span class="ib">→</span>Usa IA com responsabilidade (não aleatoriedade)</div>
+<div class="it"><span class="ib">→</span>Protege a prefeitura/secretaria de processos</div>
+<div class="it"><span class="ib">→</span>A referência de licitações do órgão</div>
+</div></div>
+`}
+
+function ofertaHTML(){return`
+<div class="mg">
+<div class="mc"><div class="mv">47</div><div class="ml">Prompts calibrados</div></div>
+<div class="mc"><div class="mv">5</div><div class="ml">Módulos</div></div>
+<div class="mc"><div class="mv">R$37,90</div><div class="ml">Preço base</div></div>
+<div class="mc"><div class="mv" style="color:#4ade80">R$113,70</div><div class="ml">Ticket máximo</div></div>
+</div>
+<div class="sec" style="margin-top:16px"><div class="st">Produto Principal — 47 Prompts Calibrados</div>
+${[['M1','Pesquisa de Preços','12 prompts','IN SEGES 65/2021'],['M2','TR e ETP','10 prompts','IN SEGES 58/2022'],['M3','Edital e Documentação','10 prompts','IN SEGES 73/2022'],['M4','Execução e Gestão','8 prompts','Decreto 11.462/2023'],['M5','Defesa e Blindagem ★','7 prompts','Lei 8.443/92 — TCU']].map(([m,n,p,l])=>`
+<div class="hi"><div style="display:flex;justify-content:space-between;align-items:center">
+<div><span class="kbd">${m}</span><strong style="font-size:13px;margin-left:8px;color:#d0d0e8">${n}</strong></div>
+<span style="font-size:11px;color:#4ade80;font-weight:600">${p}</span>
+</div><div class="hm" style="margin-top:4px">${l}</div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Order Bumps</div>
+<div class="hi" style="border-color:rgba(22,163,74,.4)">
+<div class="hr2" style="color:#16a34a">OB1 — Planilha Blindada — R$27,90 (checkbox ANTES do pagamento)</div>
+<div class="il" style="margin-top:6px">
+<div class="it"><span class="ib">✓</span>Cálculo automático: média, mediana, CV, alertas</div>
+<div class="it"><span class="ib">✓</span>Relatório gerado automaticamente para o processo</div>
+<div class="it"><span class="ib">✓</span>Checklist TCU — 12 pontos de verificação</div>
+<div class="it"><span class="ib">✓</span>Log de versões para rastreabilidade</div>
+</div></div>
+<div class="hi" style="border-color:rgba(2,132,199,.4)">
+<div class="hr2" style="color:#38bdf8">OB2 — Kit Documentos 14.133 — R$47,90 (upsell APÓS pagamento)</div>
+<div class="il" style="margin-top:6px">
+<div class="it"><span class="ib">✓</span>TR modelo — 22 seções anotadas (Art. 6º XXIII)</div>
+<div class="it"><span class="ib">✓</span>Edital modelo — IN SEGES 73/2022</div>
+<div class="it"><span class="ib">✓</span>Ata de Registro de Preços — Decreto 11.462/2023</div>
+<div class="it"><span class="ib">✓</span>Minuta de Contrato — Arts. 92–108</div>
+<div class="it"><span class="ib" style="color:#fbbf24">★</span>Amarelo = preencher | Vermelho = risco</div>
+</div></div>
+</div>
+<div class="sec"><div class="st">Tabela de Tickets</div>
+<table class="tt">
+<tr><td>Produto base</td><td>R$ 37,90</td></tr>
+<tr><td>Produto + OB1 (Planilha)</td><td>R$ 65,80</td></tr>
+<tr><td>Produto + OB2 (Kit Docs)</td><td>R$ 85,80</td></tr>
+<tr><td><strong>Full — Produto + OB1 + OB2</strong></td><td><strong>R$ 113,70</strong></td></tr>
+</table>
+</div>
+<div class="sec"><div class="st">Regras Kiwify</div>
+<div class="il">
+<div class="it"><span class="ib">→</span>OB1 = checkbox <strong>ANTES</strong> do pagamento (nativo Kiwify)</div>
+<div class="it"><span class="ib">→</span>OB2 = upsell page <strong>APÓS</strong> pagamento principal</div>
+<div class="it"><span class="ib">→</span>Garantia 7 dias sem perguntas</div>
+<div class="it"><span class="ib">🚫</span>Timer / escassez artificial = <strong>NUNCA</strong></div>
+</div></div>
+`}
+
+function funilHTML(){return`
+<div class="sec"><div class="st">Fluxo do Funil</div>
+${[['1','#9333ea','TOPO — Consciência','Instagram orgânico + C1 Tráfego Meta Ads (frio). 9 posts iniciais, stories 7 dias/semana.'],['2','#ca8a04','MEIO — Engajamento','Posts educativos + retargeting C2. Regra: 3 valor → 1 CTA. 3 bios A/B/C para teste.'],['3','#e11d48','FUNDO — Decisão','Landing Page 11 seções → Checkout Kiwify (OB1 antes, OB2 depois).'],['4','#16a34a','PÓS-VENDA','3 e-mails automáticos: dia 0 boas-vindas, dia 3 ativação, dia 7 garantia prestes a expirar.']].map(([n,c,t,d])=>`
+<div class="fs">
+<div class="sd" style="border-color:${c};color:${c};background:${c}15">${n}</div>
+<div class="sb"><div class="stt">${t}</div><div class="sdesc">${d}</div></div>
+</div>`).join('')}
+</div>
+<div class="sec"><div class="st">Instagram @carlarezende.licitacoes</div>
+<div class="il">
+<div class="it"><span class="ib">•</span>3 versões de bio (A/B/C para teste split)</div>
+<div class="it"><span class="ib">•</span>5 destaques estratégicos configurados</div>
+<div class="it"><span class="ib">•</span>9 posts da grade inicial planejados</div>
+<div class="it"><span class="ib">•</span>Stories 7 dias/semana</div>
+<div class="it"><span class="ib" style="color:#fbbf24">★</span>Regra de ouro: 3 valor → 1 CTA</div>
+</div></div>
+<div class="sec"><div class="st">Landing Page — 11 Seções</div>
+${['Headline (A/B split test)','Sub-headline (contexto + avatar)','Prova social imediata','6 bullets de dor (avatar se reconhece)','Mecanismo + diagrama antes/depois','O que está incluso (produto + OBs)','7 bullets de benefício','Garantia 7 dias sem pergunta','CTA principal (botão petróleo #1F5673)','FAQ — 5 objeções respondidas','CTA final com headline de impacto'].map((s,i)=>`<div class="it"><span class="ib" style="color:#ca8a04;font-weight:700;min-width:16px">${i+1}</span>${s}</div>`).join('')}
+</div>
+<div class="sec"><div class="st">Metas de Performance</div>
+<div class="mg">
+<div class="mc"><div class="mv" style="font-size:15px">> 3%</div><div class="ml">Conversão LP → Checkout</div></div>
+<div class="mc"><div class="mv" style="font-size:15px">≥ 20%</div><div class="ml">Taxa adição OB1</div></div>
+<div class="mc"><div class="mv" style="font-size:15px">≥ 15%</div><div class="ml">Taxa adição OB2</div></div>
+<div class="mc"><div class="mv" style="font-size:15px">> R$55</div><div class="ml">Ticket médio meta</div></div>
+</div></div>
+`}
+
+function copyHTML(){return`
+<div class="hbox"><strong>Binômio Central Validado (9/9 criativos da concorrência):</strong><br><span style="font-size:17px;font-weight:800;color:#fff">"Agilidade e Segurança"</span></div>
+<div class="sec"><div class="st">7 Tipos de Hook (por performance comprovada)</div>
+${[['⭐⭐⭐⭐⭐','Cliffhanger de Vulnerabilidade','35D na concorrência','Ativa medo + curiosidade — o prompt já está errado'],['⭐⭐⭐⭐⭐','Citação Legal como Abertura','39D na concorrência','Credibilidade zero-fricção — avatar reconhece a lei'],['⭐⭐⭐⭐','Promessa de Tempo Concreta','39D imagem','Concretiza o abstrato — "3h → 40 minutos"'],['⭐⭐⭐⭐','CPF na Reta','NOVO — não explorado','Jargão nativo do servidor — ninguém usa em anúncios'],['⭐⭐⭐⭐','Consultoria que Não Responde','NOVO — não explorado','Nomeia o abandono institucional — ela está sozinha'],['⭐⭐⭐⭐','Identidade / Espelho','NOVO — gap da concorrência','Carla como par — conexão antes de autoridade'],['⭐⭐⭐','Paradoxo da IA','NOVO — diferencial','Nomeia o conflito interno que ninguém articula']].map(([s,t,d,m])=>`
+<div class="hi"><div style="display:flex;justify-content:space-between"><div class="hr2">${t}</div><div class="stars">${s}</div></div>
+<div class="ht" style="font-size:11px">${d}</div><div class="hm">${m}</div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Estrutura de Vídeo Validada (39D+)</div>
+${[['0–3s','#9333ea','HOOK','Dor específica, citação legal ou vulnerabilidade — para o scroll'],['3–15s','#ca8a04','AMPLIFICAÇÃO','O problema é real, identificável, urgente'],['15–30s','#16a34a','MECANISMO','Como o Protocolo 14.133 resolve — 47 prompts, método'],['30–40s','#0284c7','ESPECIFICIDADE','O que ela sai sabendo — resultado concreto mensurável'],['40–50s','#e11d48','CTA DUPLO','"Comenta X ou clica no botão" + urgência real']].map(([t,c,n,d])=>`
+<div style="display:flex;gap:9px;margin-bottom:7px;align-items:flex-start">
+<div style="flex-shrink:0;padding:3px 7px;border-radius:4px;background:${c}20;border:1px solid ${c}40;color:${c};font-size:9.5px;font-weight:700;min-width:36px;text-align:center">${t}</div>
+<div><div style="font-size:10px;font-weight:700;color:#c0c0e0;text-transform:uppercase;letter-spacing:.5px">${n}</div>
+<div style="font-size:11px;color:#888899;margin-top:2px">${d}</div></div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Usar Sempre</div>
+<div class="tr">${['pesquisa de preços','agilidade e segurança','Lei 14.133','Art. 18','IN SEGES 65/2021','Acórdão TCU 2362/2023','CPF na reta','mão na massa','a gente faz junto','CTA duplo','por menos de R$100','na prática'].map(t=>`<span class="tg pg">${t}</span>`).join('')}</div></div>
+<div class="sec"><div class="st">Nunca Usar</div>
+<div class="tr">${['simplificar','revolucionar','fácil','ferramenta','vocês','linguagem de startup','timer artificial','easy','hack'].map(t=>`<span class="tg pr">${t}</span>`).join('')}</div></div>
+<div class="sec"><div class="st">Fórmula do Ad Longevo (39D+)</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(255,255,255,.02);border:1px solid var(--b1);border-radius:8px;padding:12px;color:#9090b8;line-height:1.9">
+[AUTORIDADE LEGAL]<br>→ [DOR ESPECÍFICA]<br>→ [PROMESSA COM BINÔMIO]<br>→ [PROVA DE ENTREGA]<br>→ [CTA DUPLO]
+</div></div>
+`}
+
+function criativosHTML(){return`
+<div class="sec"><div class="st">4 Conceitos Prioritários</div>
+${[{l:'A',c:'#e11d48',n:'"O Erro do TCU"',hook:'"O TCU já tem acórdão sobre IA em pesquisa de preços. Se você não sabe o que ele diz, você está em risco."',ativa:'Medo de responsabilização',camp:'C2 Conversão',nota:'MAIOR URGÊNCIA — melhor para conversão'},
+{l:'B',c:'#7c3aed',n:'"Prompt com Falhas Graves"',hook:'"Esse prompt parece perfeito para pesquisa de preços... mas tem falhas que podem te gerar um processo."',ativa:'Curiosidade + medo de estar errada',camp:'C1 Tráfego → C2 Conversão',nota:'★ FORMATO MAIS LONGEVO DO NICHO (35D+)'},
+{l:'C',c:'#9333ea',n:'"Eu Era Você"',hook:'"Eu passei 16 anos com medo de assinar processo. Nos últimos 2, aprendi a usar IA com método. Tudo mudou."',ativa:'Identidade + pertencimento',camp:'C1 Tráfego (fundo de funil)',nota:'★ NENHUM CONCORRENTE TEM MULHER SERVIDORA'},
+{l:'D',c:'#0284c7',n:'"CPF na Reta"',hook:'"No serviço público, existe uma expressão que todo pregoeiro conhece: o CPF na reta."',ativa:'Medo + identificação de grupo',camp:'C1 Tráfego (frio)',nota:'★ JARGÃO NATIVO — NINGUÉM ESTÁ USANDO EM ANÚNCIOS'}].map(b=>`
+<div class="hi" style="border-color:${b.c}44">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+<span style="width:22px;height:22px;border-radius:50%;background:${b.c}20;border:1px solid ${b.c}55;color:${b.c};font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${b.l}</span>
+<strong style="font-size:13px;color:#d0d0e8">${b.n}</strong>
+</div>
+<div class="qt" style="border-color:${b.c};margin:5px 0">${b.hook}</div>
+<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">
+<span class="tg pp" style="font-size:10px">${b.ativa}</span>
+<span class="tg pb" style="font-size:10px">${b.camp}</span>
+</div>
+<div style="font-size:10px;font-weight:700;color:${b.c};margin-top:5px">${b.nota}</div>
+</div>`).join('')}
+</div>
+<div class="sec"><div class="st">Scripts Bônus (Ângulos Únicos)</div>
+${[['B1','CPF na Reta','"No serviço público, o CPF na reta é quando qualquer erro vira responsabilização no TCU. Aprenda a se proteger."'],['B2','Consultoria Não Responde','"Manda para a CJU. Ela responde: não é caso concreto. Você fica sozinha — com o processo parado e o CPF na reta."'],['B3','Paradoxo da IA','"Usar IA sem método é perigoso. Não usar também pode ser negligência. O problema não é a IA — é o método."']].map(([l,n,h])=>`
+<div class="hi"><div style="display:flex;gap:8px;align-items:center">
+<span class="kbd">${l}</span><strong style="font-size:12.5px;color:#d0d0e8">${n}</strong></div>
+<div style="font-size:11.5px;color:#888899;margin-top:6px;font-style:italic">${h}</div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Ordem de Produção</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:rgba(255,255,255,.02);border:1px solid var(--b1);border-radius:8px">
+${[['B','#7c3aed'],['A','#e11d48'],['D','#0284c7'],['C','#9333ea']].map(([l,c],i)=>`
+${i>0?'<span style="color:#333355;font-size:16px">→</span>':''}
+<div style="padding:5px 14px;border-radius:8px;background:${c}20;border:1px solid ${c}44;color:${c};font-weight:800;font-size:13px">${i+1}° ${l}</div>`).join('')}
+</div></div>
+<div class="sec"><div class="st">Frases Prontas — Bullets de Dor</div>
+${['"Você já desistiu do Painel de Preços porque trava, demora e dá erro"','"Você tem cotações com valores tão divergentes que não sabe qual usar"','"Você usa ChatGPT mas o arquivo não carrega, a resposta vem incompleta"','"Você faz o trabalho de três pessoas e ainda tem o CPF na reta"','"Quando você pergunta à consultoria jurídica, ela diz que não é caso concreto"'].map(f=>`<div class="qt">${f}</div>`).join('')}
+</div>
+`}
+
+function campanhasHTML(){return`
+<div class="mg">
+<div class="mc"><div class="mv">R$145</div><div class="ml">Budget mínimo/dia</div></div>
+<div class="mc"><div class="mv">R$170</div><div class="ml">Budget máximo/dia</div></div>
+<div class="mc"><div class="mv" style="color:#4ade80">3x</div><div class="ml">ROAS meta semanal</div></div>
+<div class="mc"><div class="mv">~R$24k</div><div class="ml">Meta mensal</div></div>
+</div>
+<div class="sec" style="margin-top:16px"><div class="st">Campanha 1 — Tráfego de Perfil</div>
+<div class="hi" style="border-color:rgba(147,51,234,.4)">
+<div style="font-size:13px;font-weight:700;color:#a855f7;margin-bottom:8px">C1 — Visitas ao Instagram</div>
+<div class="il">
+<div class="it"><span class="ib">•</span>Objetivo: tráfego para @carlarezende.licitacoes</div>
+<div class="it"><span class="ib">•</span>Budget: R$45/dia (3 conjuntos × R$15)</div>
+<div class="it"><span class="ib">•</span>Temperatura: <strong>Frio</strong></div>
+<div class="it"><span class="ib" style="color:#fbbf24">★</span>Iniciar <strong>2 dias ANTES</strong> da C2</div>
+<div class="it"><span class="ib">•</span>Criativos: Conceito D (CPF) + C (Identidade)</div>
+</div></div></div>
+<div class="sec"><div class="st">Campanha 2 — Conversão ABO</div>
+<div class="hi" style="border-color:rgba(2,132,199,.4)">
+<div style="font-size:13px;font-weight:700;color:#38bdf8;margin-bottom:8px">C2 — Purchase (Pixel Meta)</div>
+<div class="il">
+<div class="it"><span class="ib">•</span>Objetivo: Purchase no Kiwify</div>
+<div class="it"><span class="ib">•</span>Budget: R$100–125/dia (4-5 conjuntos × R$25)</div>
+<div class="it"><span class="ib">•</span>Temperatura: <strong>Morno/Quente</strong></div>
+<div class="it"><span class="ib">•</span>Pixel: evento Purchase na Thank You Page</div>
+<div class="it"><span class="ib">•</span>Criativos: Conceito A (TCU) + B (Cliffhanger)</div>
+</div></div></div>
+<div class="sec"><div class="st">Protocolo Pós-7 Dias</div>
+${[['#4ade80','ROAS ≥ 3x','Escalar +20% no budget'],['#fbbf24','CTR > 1% mas ROAS baixo','Trocar criativo, manter público'],['#f87171','CTR < 1%','Matar conjunto, criar público novo']].map(([c,cond,acao])=>`
+<div style="display:flex;gap:10px;margin-bottom:7px;align-items:center;padding:8px 10px;border:1px solid ${c}30;border-radius:6px;background:${c}06">
+<div style="color:${c};font-weight:600;font-size:11.5px;min-width:130px">${cond}</div>
+<div style="color:#aaaacc;font-size:11.5px">→ ${acao}</div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Checklist de Lançamento</div>
+<div class="il">
+<div class="it"><span class="ib">□</span>Produto criado no Kiwify com preço R$37,90</div>
+<div class="it"><span class="ib">□</span>Pixel Meta instalado na LP (Meta Pixel Helper)</div>
+<div class="it"><span class="ib">□</span>Evento Purchase disparando na Thank You Page</div>
+<div class="it"><span class="ib">□</span>LP carrega em < 3s no mobile</div>
+<div class="it"><span class="ib">□</span>Instagram ativo 2 dias antes das campanhas</div>
+<div class="it"><span class="ib">□</span>C1 ativada 2 dias antes de C2</div>
+<div class="it"><span class="ib">□</span>Alertas de gasto configurados</div>
+<div class="it"><span class="ib">□</span>Headline A e B rodando em paralelo</div>
+</div></div>
+`}
+
+function intelHTML(){return`
+<div class="hbox"><strong>Produto Analisado:</strong><br>"Oficina Prática de Licitações com IA"<br>Profs: Matheus Carvalho + Wesley Costa + José Costa<br>Preço: R$47–100 | Formato: 3 dias ao vivo | <strong>11 criativos analisados</strong></div>
+<div class="sec"><div class="st">Top Hooks por Longevidade</div>
+${[['39D','#16a34a','IMAGEM','"EM 3 DIAS VOCÊ VAI APRENDER A USAR IA NAS LICITAÇÕES"','Promessa concreta de tempo + 4 professores como autoridade coletiva'],['39D','#16a34a','VÍDEO','"O Art. 18 da Lei 14.133, quando trata de pesquisa de preço..."','Citação legal na abertura — credibilidade zero-fricção'],['35D','#ca8a04','VÍDEO','"Esse prompt tem falhas graves"','Cliffhanger de vulnerabilidade — o mais engajante do nicho'],['33D','#ca8a04','VÍDEO','"3 dias para aprender ata de registro de preço"','Promessa de tempo + lista de subtópicos específicos do cotidiano'],['32D','#0284c7','VÍDEO','Visual-first sem narração (música de fundo)','Quebra padrão do feed — dois criativos deste tipo com 30D+']].map(([d,c,t,h,n])=>`
+<div class="hi"><div style="display:flex;gap:7px;align-items:center;margin-bottom:4px">
+<span class="tg" style="color:${c};border-color:${c}44;background:${c}10;font-size:10px;font-weight:700">${d}</span>
+<span class="kbd">${t}</span></div>
+<div class="ht">${h}</div><div class="hm">${n}</div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Padrões Validados (9/9 criativos)</div>
+<div class="tr">${['"agilidade e segurança"','"mão na massa"','"menos de R$100"','CTA duplo','Lei 14.133 citada','"vamos fazer juntos"','credencial antes do pitch'].map(t=>`<span class="tg pg">${t}</span>`).join('')}</div></div>
+<div class="sec"><div class="st">5 Gaps — Nossas Oportunidades</div>
+${[['TCU como ameaça concreta','Concorrente usa "segurança" abstrata. Nós citamos o Acórdão 2362/2023 com número real.'],['Nenhuma expert mulher','100% dos professores são homens. Carla = diferenciador automático de targeting.'],['Municípios pequenos ignorados','Concorrente fala para órgão federal. "Fiat Uno 2002" é a nossa persona.'],['Sem proteção de carreira','Concorrente foca em eficiência. Nós: "Um erro pode custar 18 anos de carreira."'],['Produto exige 3 dias ao vivo','Alta fricção de agenda. Nosso produto: acesso imediato, no ritmo dela.']].map(([g,o],i)=>`
+<div class="gi"><div class="gn">${i+1}</div><div>
+<div style="font-size:12.5px;font-weight:600;color:#d0d0e8">${g}</div>
+<div style="font-size:11.5px;color:#888899;margin-top:3px">${o}</div>
+</div></div>`).join('')}
+</div>
+<div class="sec"><div class="st">Temas por Longevidade Média</div>
+${[['Pesquisa de preços',4,34,'#16a34a'],['Ata de registro de preço',2,34,'#0284c7'],['Análise de edital',3,19,'#ca8a04'],['Mapa de riscos',1,11,'#888888']].map(([t,n,d,c])=>`
+<div style="margin-bottom:8px">
+<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+<span style="color:#c0c0e0">${t} <span style="color:#666688">(${n} criativo${n>1?'s':''})</span></span>
+<span style="color:${c};font-weight:700">${d} dias</span></div>
+<div class="pb2"><div class="pf" style="width:${d/40*100}%;background:${c}"></div></div>
+</div>`).join('')}
+</div>
+<div class="sec"><div class="st">Frases Reais do GestGov NELCA</div>
+${['"eu já desisti de pesquisar neste painel, não tem condições, trava, demora, dá erro"','"infelizmente não, enviamos a consulta à CJU que disse que não iria se manifestar pois não se tratava de caso concreto"','"Enquanto a teoria manda dividir tarefas, a prática mostra equipes que cabem dentro de um Fiat Uno 2002"','"a responsabilidade (o CPF na reta) é dele"','"entre poder e fazer há uma grande diferença"'].map(f=>`<div class="qt">${f}</div>`).join('')}
+</div>
+`}
+</script>
+</body>
+</html>
